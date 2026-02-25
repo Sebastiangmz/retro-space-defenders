@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GALAXY DEFENDERS - Retro Space Invaders</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- CRT Screen Container -->
+    <div id="crt-overlay"></div>
+
+    <!-- Main Game Container -->
+    <div id="game-container">
+
+        <!-- ==================== MAIN MENU SCREEN ==================== -->
+        <div id="menu-screen" class="screen">
+            <div id="menu-content">
+                <h1 id="game-title">
+                    <span class="title-line">GALAXY</span>
+                    <span class="title-line accent">DEFENDERS</span>
+                </h1>
+                <div id="subtitle">SPACE INVADERS REIMAGINED</div>
+
+                <div id="menu-options">
+                    <button class="menu-btn" id="btn-start" data-action="start">
+                        <span class="btn-icon">&gt;</span> START GAME
+                    </button>
+                    <button class="menu-btn" id="btn-highscores" data-action="highscores">
+                        <span class="btn-icon">&gt;</span> HIGH SCORES
+                    </button>
+                    <button class="menu-btn" id="btn-controls" data-action="controls">
+                        <span class="btn-icon">&gt;</span> CONTROLS
+                    </button>
+                </div>
+
+                <div id="menu-footer">
+                    <p class="blink">INSERT COIN TO PLAY</p>
+                    <p class="credits">&copy; 2026 RETRO GAME TEAM</p>
+                </div>
+            </div>
+
+            <!-- Animated stars background for menu -->
+            <canvas id="menu-stars-canvas"></canvas>
+        </div>
+
+        <!-- ==================== CONTROLS SCREEN ==================== -->
+        <div id="controls-screen" class="screen">
+            <h2 class="screen-title">CONTROLS</h2>
+            <div id="controls-list">
+                <div class="control-item">
+                    <span class="key-label">&#x2190; &#x2192;</span>
+                    <span class="key-desc">MOVE LEFT / RIGHT</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-label">SPACE</span>
+                    <span class="key-desc">FIRE</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-label">B</span>
+                    <span class="key-desc">USE BOMB</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-label">P</span>
+                    <span class="key-desc">PAUSE</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-label">M</span>
+                    <span class="key-desc">MUTE SOUND</span>
+                </div>
+
+                <!-- Touch controls info -->
+                <div class="control-item touch-info">
+                    <span class="key-label">TOUCH</span>
+                    <span class="key-desc">TAP SIDES TO MOVE, TAP CENTER TO FIRE</span>
+                </div>
+            </div>
+            <button class="menu-btn" id="btn-back-controls" data-action="back">
+                <span class="btn-icon">&lt;</span> BACK
+            </button>
+        </div>
+
+        <!-- ==================== HIGH SCORES SCREEN ==================== -->
+        <div id="highscores-screen" class="screen">
+            <h2 class="screen-title">HIGH SCORES</h2>
+            <div id="highscores-table">
+                <div class="score-header">
+                    <span>RANK</span>
+                    <span>NAME</span>
+                    <span>SCORE</span>
+                    <span>WAVE</span>
+                </div>
+                <div id="highscores-list">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+            <button class="menu-btn" id="btn-back-scores" data-action="back">
+                <span class="btn-icon">&lt;</span> BACK
+            </button>
+        </div>
+
+        <!-- ==================== GAME SCREEN ==================== -->
+        <div id="game-screen" class="screen">
+
+            <!-- HUD - Top Bar -->
+            <div id="hud">
+                <div id="hud-left">
+                    <div id="hud-score">
+                        <span class="hud-label">SCORE</span>
+                        <span class="hud-value" id="score-display">0000000</span>
+                    </div>
+                    <div id="hud-combo">
+                        <span class="hud-label">COMBO</span>
+                        <span class="hud-value" id="combo-display">x1</span>
+                    </div>
+                </div>
+
+                <div id="hud-center">
+                    <div id="hud-wave">
+                        <span class="hud-label">WAVE</span>
+                        <span class="hud-value" id="wave-display">01</span>
+                    </div>
+                </div>
+
+                <div id="hud-right">
+                    <div id="hud-lives">
+                        <span class="hud-label">LIVES</span>
+                        <span class="hud-value" id="lives-display">
+                            <span class="life-icon active"></span>
+                            <span class="life-icon active"></span>
+                            <span class="life-icon active"></span>
+                        </span>
+                    </div>
+                    <div id="hud-bombs">
+                        <span class="hud-label">BOMBS</span>
+                        <span class="hud-value" id="bombs-display">3</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Power-up Indicator -->
+            <div id="powerup-indicator" class="hidden">
+                <span id="powerup-icon"></span>
+                <span id="powerup-name"></span>
+                <div id="powerup-timer-bar">
+                    <div id="powerup-timer-fill"></div>
+                </div>
+            </div>
+
+            <!-- Main Game Canvas -->
+            <canvas id="game-canvas"></canvas>
+
+            <!-- Touch Controls (mobile) -->
+            <div id="touch-controls">
+                <button id="touch-left" class="touch-btn" aria-label="Move Left">&#x25C0;</button>
+                <button id="touch-fire" class="touch-btn" aria-label="Fire">FIRE</button>
+                <button id="touch-right" class="touch-btn" aria-label="Move Right">&#x25B6;</button>
+            </div>
+
+            <!-- Wave Announcement Overlay -->
+            <div id="wave-announce" class="overlay hidden">
+                <div class="announce-content">
+                    <span class="announce-sub">INCOMING</span>
+                    <span class="announce-main" id="wave-announce-text">WAVE 01</span>
+                    <span class="announce-sub">GET READY</span>
+                </div>
+            </div>
+
+            <!-- Boss Warning Overlay -->
+            <div id="boss-warning" class="overlay hidden">
+                <div class="announce-content boss">
+                    <span class="announce-main warning-flash">WARNING</span>
+                    <span class="announce-sub">BOSS APPROACHING</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==================== PAUSE OVERLAY ==================== -->
+        <div id="pause-overlay" class="overlay hidden">
+            <div class="overlay-box">
+                <h2>PAUSED</h2>
+                <div class="overlay-stats">
+                    <p>SCORE: <span id="pause-score">0</span></p>
+                    <p>WAVE: <span id="pause-wave">1</span></p>
+                </div>
+                <div class="overlay-buttons">
+                    <button class="menu-btn" id="btn-resume" data-action="resume">
+                        <span class="btn-icon">&gt;</span> RESUME
+                    </button>
+                    <button class="menu-btn" id="btn-quit" data-action="quit">
+                        <span class="btn-icon">X</span> QUIT TO MENU
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== GAME OVER SCREEN ==================== -->
+        <div id="gameover-screen" class="screen">
+            <div class="overlay-box gameover">
+                <h2 id="gameover-title">GAME OVER</h2>
+                <div class="gameover-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">FINAL SCORE</span>
+                        <span class="stat-value" id="final-score">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">WAVES SURVIVED</span>
+                        <span class="stat-value" id="final-wave">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">ENEMIES DESTROYED</span>
+                        <span class="stat-value" id="final-kills">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">MAX COMBO</span>
+                        <span class="stat-value" id="final-combo">x1</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">ACCURACY</span>
+                        <span class="stat-value" id="final-accuracy">0%</span>
+                    </div>
+                </div>
+
+                <!-- High Score Name Entry -->
+                <div id="name-entry" class="hidden">
+                    <p class="new-highscore-text blink">NEW HIGH SCORE!</p>
+                    <div id="name-input-container">
+                        <label for="player-name">ENTER YOUR NAME:</label>
+                        <input type="text" id="player-name" maxlength="3" placeholder="AAA" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="overlay-buttons">
+                    <button class="menu-btn" id="btn-restart" data-action="restart">
+                        <span class="btn-icon">&gt;</span> PLAY AGAIN
+                    </button>
+                    <button class="menu-btn" id="btn-menu" data-action="menu">
+                        <span class="btn-icon">&lt;</span> MAIN MENU
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== LOADING SCREEN ==================== -->
+        <div id="loading-screen" class="screen active">
+            <div id="loading-content">
+                <h2>LOADING</h2>
+                <div id="loading-bar-container">
+                    <div id="loading-bar"></div>
+                </div>
+                <p id="loading-text">Initializing systems...</p>
+            </div>
+        </div>
+
+    </div><!-- /game-container -->
+
+    <!-- Audio toggle button (persistent) -->
+    <button id="audio-toggle" aria-label="Toggle Sound">
+        <span id="audio-icon">&#x1f50a;</span>
+    </button>
+
+    <!-- Scripts -->
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
